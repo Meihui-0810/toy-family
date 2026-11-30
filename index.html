@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffaf5">
+  <meta name="description" content="为你的玩具登记名字、家庭名称和照片。">
+  <title>玩具一家 · 玩具登记簿</title>
+  <link rel="icon" href="./favicon.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="./" class="brand" aria-label="玩具一家首页">
+        <span class="brand-mark" aria-hidden="true"><span class="bear-face"><i></i></span></span>
+        <span>玩具一家</span>
+      </a>
+      <details class="backup-menu">
+        <summary><span class="icon icon-box" aria-hidden="true"></span>资料备份<span class="chevron" aria-hidden="true"></span></summary>
+        <div class="backup-popover">
+          <button id="export-data" type="button">导出备份</button>
+          <button id="import-data" type="button">导入备份</button>
+        </div>
+      </details>
+      <input type="file" id="import-file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <div class="hero-kicker"><span aria-hidden="true">♥</span> 我的收藏</div>
+        <h1 id="page-title">玩具<span>登记簿</span></h1>
+        <p>给每个小伙伴取个名字，<br>记下它来自哪个玩具家庭。</p>
+        <button id="hero-add" class="button primary" type="button"><span class="icon icon-plus" aria-hidden="true"></span> 登记新玩具</button>
+      </div>
+      <div class="hero-picture" aria-hidden="true">
+        <span class="sparkle sparkle-one">✦</span>
+        <span class="sparkle sparkle-two">✧</span>
+        <span class="sparkle sparkle-three">♥</span>
+        <img src="./toy-family.webp" alt="" width="900" height="600" fetchpriority="high">
+      </div>
+    </section>
+
+    <section class="collection" aria-labelledby="collection-title">
+      <div class="collection-heading">
+        <div class="collection-title">
+          <h2 id="collection-title">我的玩具</h2>
+          <span id="count-label" class="count" aria-live="polite">0 件</span>
+        </div>
+        <div class="collection-tools">
+          <div class="search-wrap">
+            <span class="icon icon-search" aria-hidden="true"></span>
+            <input id="search-input" type="search" placeholder="搜索玩具或家庭" aria-label="搜索玩具或家庭" autocomplete="off">
+            <button id="clear-search" class="icon-button clear-search" type="button" aria-label="清空搜索" hidden><span aria-hidden="true">×</span></button>
+          </div>
+          <div class="select-wrap">
+            <select id="category-filter" aria-label="按类别筛选">
+              <option value="all">所有类别</option>
+              <option value="plush">毛绒玩具</option>
+              <option value="figure">手办模型</option>
+              <option value="doll">娃娃</option>
+              <option value="other">其他</option>
+            </select>
+            <span class="chevron" aria-hidden="true"></span>
+          </div>
+          <button id="add-toy" class="button quiet small" type="button"><span class="icon icon-plus" aria-hidden="true"></span>登记</button>
+        </div>
+      </div>
+
+      <div id="toy-grid" class="toy-grid"></div>
+      <div id="empty-state" class="empty-state">
+        <div class="empty-mark" aria-hidden="true"><span>♡</span></div>
+        <h3 id="empty-title">还没有玩具档案</h3>
+        <p id="empty-description">登记第一个玩具，慢慢把这里填满。</p>
+        <button id="empty-add" class="button quiet small" type="button"><span class="icon icon-plus" aria-hidden="true"></span> 添加玩具</button>
+      </div>
+    </section>
+
+    <noscript><p class="message">请在浏览器中启用 JavaScript 后使用玩具登记簿。</p></noscript>
+  </main>
+
+  <footer class="shell site-footer">
+    <span><span class="footer-heart" aria-hidden="true">♡</span> 玩具一家</span>
+    <span>档案保存在当前浏览器</span>
+  </footer>
+
+  <dialog id="toy-dialog" aria-labelledby="dialog-title">
+    <form id="toy-form">
+      <header class="dialog-heading">
+        <h2 id="dialog-title">登记新玩具</h2>
+        <button type="button" id="dialog-close" class="icon-button" aria-label="关闭"><span aria-hidden="true">×</span></button>
+      </header>
+      <div class="form-fields">
+        <div class="field">
+          <label for="toy-name">玩具名称 <span class="required" aria-hidden="true">*</span></label>
+          <input id="toy-name" type="text" maxlength="48" placeholder="例如：栗子" required autofocus>
+        </div>
+        <div class="field">
+          <label for="toy-family">家庭名称 <span class="required" aria-hidden="true">*</span></label>
+          <input id="toy-family" type="text" maxlength="48" placeholder="例如：栗子一家" required>
+        </div>
+        <div class="field">
+          <label for="toy-category">玩具类别</label>
+          <div class="select-wrap">
+            <select id="toy-category">
+              <option value="plush">毛绒玩具</option>
+              <option value="figure">手办模型</option>
+              <option value="doll">娃娃</option>
+              <option value="other">其他</option>
+            </select>
+            <span class="chevron" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="toy-date">到家日期 <span class="optional">选填</span></label>
+          <input id="toy-date" type="date">
+        </div>
+        <div class="field wide">
+          <label for="toy-notes">备注 <span class="optional">选填</span></label>
+          <textarea id="toy-notes" rows="3" maxlength="500" placeholder="可以记下它从哪里来，或你们之间的小故事。"></textarea>
+        </div>
+        <div class="field wide">
+          <label for="toy-photo">玩具照片 <span class="optional">选填</span></label>
+          <div class="photo-control">
+            <div id="photo-preview" hidden></div>
+            <div class="photo-actions">
+              <label class="button quiet small photo-picker"><span class="icon icon-plus" aria-hidden="true"></span> 选择照片<input id="toy-photo" type="file" accept="image/*" aria-label="选择玩具照片"></label>
+              <button id="remove-photo" class="text-button" type="button" hidden>移除照片</button>
+            </div>
+          </div>
+        </div>
+        <p id="form-error" class="form-error wide" role="alert" hidden></p>
+      </div>
+      <footer class="dialog-actions">
+        <button id="remove-toy" class="text-button danger" type="button" hidden>删除玩具</button>
+        <div class="dialog-save">
+          <button id="cancel-edit" class="button neutral" type="button">取消</button>
+          <button class="button primary" type="submit">保存档案</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+  <p id="status-message" class="message status-message" role="status" hidden></p>
+</body>
+</html>
