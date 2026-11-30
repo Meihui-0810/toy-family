@@ -2,9 +2,11 @@
 
 const storageKey = "toy-family-registry-v1";
 const schemaVersion = 1;
+const brandName = "幸福棉一家";
+const newBabyTitle = "登记宝贝";
 const photoDataPattern = /^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 const categories = Object.freeze({
-  plush: { name: "毛绒玩具", emoji: "🧸" },
+  plush: { name: "毛绒宝贝", emoji: "🧸" },
   figure: { name: "手办模型", emoji: "🤖" },
   doll: { name: "娃娃", emoji: "🎀" },
   other: { name: "其他", emoji: "🪁" },
@@ -16,7 +18,6 @@ const emptyState = byId("empty-state");
 const search = byId("search-input");
 const categoryFilter = byId("category-filter");
 const clearSearch = byId("clear-search");
-const dialog = byId("toy-dialog");
 const form = byId("toy-form");
 const nameField = byId("toy-name");
 const familyField = byId("toy-family");
@@ -30,6 +31,14 @@ const removeToy = byId("remove-toy");
 const importField = byId("import-file");
 const formError = byId("form-error");
 const status = byId("status-message");
+const recent = byId("home-recent");
+const pages = {
+  home: byId("page-home"),
+  babies: byId("page-babies"),
+  baby: byId("page-baby"),
+  backup: byId("page-backup"),
+};
+const navLinks = document.querySelectorAll("a[data-route]");
 
 let toys = [];
 let editingId = null;
@@ -46,7 +55,7 @@ function element(tag, className, label) {
 }
 
 function isCategory(value) {
-  return Object.hasOwn(categories, value);
+  return typeof value === "string" && Object.hasOwn(categories, value);
 }
 
 function isDate(value) {
@@ -123,7 +132,6 @@ function changeToys(change) {
     }
   }
   toys = after;
-  render();
 }
 
 function makePhoto(photo) {
@@ -133,41 +141,64 @@ function makePhoto(photo) {
   return image;
 }
 
-function toyCard(toy) {
-  const category = categories[toy.category];
-  const card = element("article", "toy-card");
-  const cover = element("div", "toy-media");
+function toyMedia(toy, className) {
+  const cover = element("div", className);
   cover.dataset.category = toy.category;
   if (toy.photo) {
     const image = makePhoto(toy.photo);
     image.loading = "lazy";
     cover.append(image);
   } else {
-    const placeholder = element("span", "toy-placeholder", category.emoji);
+    const placeholder = element("span", "toy-placeholder", categories[toy.category].emoji);
     placeholder.setAttribute("aria-hidden", "true");
     cover.append(placeholder);
   }
+  return cover;
+}
 
+function archiveHash(id) {
+  // Earlier backups allow "new" as a record ID.
+  return `#baby/${id === "new" ? "%6Eew" : id}`;
+}
+
+function toyCard(toy) {
+  const card = element("article", "toy-card");
   const content = element("div", "toy-content");
   const meta = element("div", "toy-meta");
-  const edit = element("button", "toy-edit", "编辑");
-  edit.type = "button";
+  const edit = element("a", "toy-edit", "编辑");
+  edit.href = archiveHash(toy.id);
   edit.setAttribute("aria-label", `编辑${toy.name}的档案`);
-  edit.addEventListener("click", () => openEditor(toy));
-  meta.append(element("span", "toy-category", category.name), edit);
+  meta.append(element("span", "toy-category", categories[toy.category].name), edit);
   content.append(meta, element("h3", "toy-card-name", toy.name),
     element("p", "toy-card-family", `家庭 · ${toy.family}`));
   if (toy.notes) content.append(element("p", "toy-card-notes", toy.notes));
   if (toy.date) {
-    const date = element("time", "toy-card-date", toy.date.replaceAll("-", "."));
+    const date = element("time", "toy-card-date", `到家日期 · ${toy.date.replaceAll("-", ".")}`);
     date.dateTime = toy.date;
     content.append(date);
   }
-  card.append(cover, content);
+  card.append(toyMedia(toy, "toy-media"), content);
   return card;
 }
 
-function render() {
+function recentEntry(toy) {
+  const link = element("a", "recent-baby");
+  link.href = archiveHash(toy.id);
+  const copy = element("div", "recent-copy");
+  copy.append(element("span", "recent-name", toy.name), element("span", "recent-family", toy.family));
+  link.append(toyMedia(toy, "recent-media"), copy);
+  return link;
+}
+
+function renderHome() {
+  byId("home-baby-count").textContent = toys.length;
+  byId("home-family-count").textContent = new Set(toys.map(({ family }) => family)).size;
+  recent.replaceChildren(...toys.slice(0, 3).map(recentEntry));
+  recent.hidden = toys.length === 0;
+  byId("home-recent-empty").hidden = toys.length > 0;
+}
+
+function renderCollection() {
   const terms = search.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const selectedCategory = categoryFilter.value;
   const filtered = toys.filter((toy) => {
@@ -182,15 +213,20 @@ function render() {
   emptyState.hidden = filtered.length > 0;
   clearSearch.hidden = search.value.length === 0;
   byId("count-label").textContent = filtered.length === toys.length ?
-    `共 ${toys.length} 件玩具` : `显示 ${filtered.length} / ${toys.length} 件玩具`;
+    `共 ${toys.length} 位宝贝` : `显示 ${filtered.length} / ${toys.length} 位宝贝`;
 
   if (filtered.length === 0) {
     const hasToys = toys.length > 0;
-    byId("empty-title").textContent = hasToys ? "没有找到符合条件的玩具" : "第一位家庭成员，还在等你";
+    byId("empty-title").textContent = hasToys ? "没有找到符合条件的宝贝" : "还没有棉家宝贝";
     byId("empty-description").textContent = hasToys ?
-      "试试其他关键词，或切换玩具类别。" : "给喜欢的玩具建一份档案，记下它的家庭和小故事。";
+      "试试其他关键词，或切换类别。" : "为第一位到家的宝贝写下名字、家庭和小故事。";
     byId("empty-add").hidden = hasToys;
   }
+}
+
+function render() {
+  renderHome();
+  renderCollection();
 }
 
 function setPhoto(photo) {
@@ -201,11 +237,11 @@ function setPhoto(photo) {
   if (photo) photoPreview.append(makePhoto(photo));
 }
 
-function openEditor(toy = null) {
+function fillEditor(toy) {
   form.reset();
   showFormError();
   editingId = toy?.id ?? null;
-  byId("dialog-title").textContent = toy ? "编辑玩具档案" : "登记新玩具";
+  byId("dialog-title").textContent = toy ? "编辑宝贝档案" : newBabyTitle;
   nameField.value = toy?.name ?? "";
   familyField.value = toy?.family ?? "";
   categoryField.value = toy?.category ?? "plush";
@@ -213,14 +249,64 @@ function openEditor(toy = null) {
   notesField.value = toy?.notes ?? "";
   removeToy.hidden = toy === null;
   setPhoto(toy?.photo ?? "");
-  dialog.showModal();
-  nameField.focus();
 }
 
-function closeEditor() {
+function replaceHash(hash) {
+  window.history.replaceState(window.history.state, "", hash);
+}
+
+function pageHeading(page) {
+  return page?.querySelector("[data-page-heading], h1");
+}
+
+function renderRoute() {
+  const hash = window.location.hash;
+  let route = "home";
+  let toy = null;
+  if (hash === "#babies" || hash === "#backup") {
+    route = hash.slice(1);
+  } else if (hash === "#baby/new") {
+    route = "baby";
+  } else if (hash.startsWith("#baby/")) {
+    toy = toys.find(({ id }) => archiveHash(id) === hash) ?? null;
+    if (toy) {
+      route = "baby";
+    } else {
+      route = "babies";
+      replaceHash("#babies");
+      showStatus("这份宝贝档案找不到了。", "error");
+    }
+  } else if (hash && hash !== "#home") {
+    replaceHash("#home");
+  }
+
   photoRequest += 1;
   processingPhoto = false;
-  dialog.close();
+  editingId = null;
+  if (route === "baby") fillEditor(toy);
+
+  for (const [name, page] of Object.entries(pages)) {
+    const active = route === name;
+    page.hidden = !active;
+    page.toggleAttribute("data-active", active);
+  }
+  const navRoute = route === "baby" ? "babies" : route;
+  for (const link of navLinks) {
+    if (link.dataset.route === navRoute) {
+      link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+  const titles = { babies: "棉家宝贝", backup: "资料备份", baby: toy?.name ?? newBabyTitle };
+  document.title = route === "home" ? brandName : `${titles[route]} · ${brandName}`;
+  pageHeading(pages[route])?.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+function returnToCollection() {
+  replaceHash("#babies");
+  renderRoute();
 }
 
 async function compressPhoto(file) {
@@ -267,21 +353,21 @@ function reloadToys() {
   render();
 }
 
-for (const button of [byId("add-toy"), byId("hero-add"), byId("empty-add")]) {
-  button.addEventListener("click", () => openEditor());
+const cancelEdit = byId("cancel-edit");
+if (cancelEdit.tagName !== "A") {
+  cancelEdit.addEventListener("click", returnToCollection);
 }
-for (const button of [byId("dialog-close"), byId("cancel-edit")]) {
-  button.addEventListener("click", closeEditor);
-}
-dialog.addEventListener("cancel", (event) => {
+document.querySelector('a.skip-link[href="#main-content"]')?.addEventListener("click", (event) => {
+  const heading = pageHeading(Object.values(pages).find((page) => !page.hidden));
+  if (!heading) return;
   event.preventDefault();
-  closeEditor();
+  heading.focus();
 });
-search.addEventListener("input", render);
-categoryFilter.addEventListener("change", render);
+search.addEventListener("input", renderCollection);
+categoryFilter.addEventListener("change", renderCollection);
 clearSearch.addEventListener("click", () => {
   search.value = "";
-  render();
+  renderCollection();
   search.focus();
 });
 
@@ -318,16 +404,16 @@ form.addEventListener("submit", (event) => {
   const name = nameField.value.trim();
   const family = familyField.value.trim();
   if (!name || !family) {
-    showFormError("请填写玩具名字和家庭名称。");
+    showFormError("请填写宝贝名称和家庭名称。");
     (name ? familyField : nameField).focus();
     return;
   }
   if (!isText(name, 48) || !isText(family, 48) || !isText(notesField.value, 500)) {
-    showFormError("名字和家庭名称最多 48 个字，备注最多 500 个字。");
+    showFormError("宝贝名称和家庭名称最多 48 个字，备注最多 500 个字。");
     return;
   }
   if (!isCategory(categoryField.value) || !isDate(dateField.value)) {
-    showFormError("请检查玩具类别和日期。");
+    showFormError("请检查类别和到家日期。");
     return;
   }
   if (processingPhoto) {
@@ -339,21 +425,22 @@ form.addEventListener("submit", (event) => {
     id: editingId ?? makeId(), name, family, category: categoryField.value,
     date: dateField.value, notes: notesField.value.trim(), photo: currentPhoto,
   };
+  const isEditing = editingId !== null;
   try {
     changeToys((current) => {
-      if (!editingId) return [record, ...current];
-      if (!current.some((toy) => toy.id === editingId)) {
-        throw new Error("这条档案已被移除，请重新登记。");
+      if (!isEditing) return [record, ...current];
+      if (!current.some((toy) => toy.id === record.id)) {
+        throw new Error("这份宝贝档案已被移除，请重新登记。");
       }
-      return current.map((toy) => toy.id === editingId ? record : toy);
+      return current.map((toy) => toy.id === record.id ? record : toy);
     });
-    if (!editingId) {
+    if (!isEditing) {
       search.value = "";
       categoryFilter.selectedIndex = 0;
-      render();
     }
-    closeEditor();
-    showStatus(editingId ? "档案已更新" : "已登记新玩具");
+    render();
+    returnToCollection();
+    showStatus(isEditing ? "宝贝档案已更新" : "已登记棉家宝贝");
   } catch (error) {
     showFormError(error.message);
   }
@@ -364,8 +451,9 @@ removeToy.addEventListener("click", () => {
   if (!toy || !window.confirm(`确定删除「${toy.name}」的档案吗？`)) return;
   try {
     changeToys((current) => current.filter(({ id }) => id !== editingId));
-    closeEditor();
-    showStatus("档案已删除");
+    render();
+    returnToCollection();
+    showStatus("宝贝档案已删除");
   } catch (error) {
     showFormError(error.message);
   }
@@ -379,7 +467,7 @@ byId("export-data").addEventListener("click", () => {
     const now = new Date();
     const date = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     link.href = url;
-    link.download = `toy-family-${date}.json`;
+    link.download = `${brandName}-备份-${date}.json`;
     document.body.append(link);
     link.click();
     link.remove();
@@ -404,7 +492,7 @@ importField.addEventListener("change", async () => {
   try {
     incoming = decodeRecords(await file.text());
   } catch {
-    showStatus("无法导入。请选择从玩具登记簿导出的 JSON 备份。", "error");
+    showStatus(`无法导入。请选择从${brandName}导出的 JSON 备份。`, "error");
     return;
   }
 
@@ -416,7 +504,8 @@ importField.addEventListener("change", async () => {
       added = newToys.length;
       return added ? [...newToys, ...current] : current;
     });
-    showStatus(added ? `已导入 ${added} 件玩具` : "备份中没有新的玩具档案");
+    render();
+    showStatus(added ? `已导入 ${added} 份宝贝档案` : "备份中没有新的宝贝档案");
   } catch (error) {
     showStatus(error.message, "error");
   }
@@ -425,4 +514,6 @@ importField.addEventListener("change", async () => {
 window.addEventListener("storage", (event) => {
   if (event.key === storageKey || event.key === null) reloadToys();
 });
+window.addEventListener("hashchange", renderRoute);
 reloadToys();
+renderRoute();
