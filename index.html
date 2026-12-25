@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#fff9e9">
   <meta name="description" content="幸福棉一家，记下棉家宝贝的名字、家庭和到家故事。">
   <title>幸福棉一家</title>
-  <link rel="icon" href="./favicon.png?v=2" type="image/png">
-  <link rel="stylesheet" href="./styles.css?v=2">
-  <script src="./app.js?v=2" defer></script>
+  <link rel="icon" href="./favicon.png?v=3" type="image/png">
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script src="./app.js?v=3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳到页面内容</a>
@@ -31,11 +31,14 @@
       <div class="hero">
         <div class="hero-copy">
           <h1 id="home-title" tabindex="-1">幸福<span>棉一家</span></h1>
-          <p>给每个棉家宝贝留个位置。<br>记下名字、家庭和到家故事。</p>
-          <div class="hero-actions">
-            <a id="hero-add" class="button primary" href="#baby/new"><span class="icon icon-plus" aria-hidden="true"></span>登记宝贝</a>
-            <a class="button hero-secondary" href="#babies">看看棉家宝贝 <span aria-hidden="true">→</span></a>
-          </div>
+          <form id="quick" class="field">
+            <label for="quick-name">宝贝叫什么名字？</label>
+            <div class="quick-row">
+              <input id="quick-name" maxlength="48" placeholder="输入名字" required autocomplete="off">
+              <button class="button primary">登记</button>
+            </div>
+            <span id="quick-feedback" role="status"></span>
+          </form>
         </div>
         <div class="hero-picture">
           <span class="sparkle sparkle-one" aria-hidden="true">✦</span>
@@ -83,7 +86,6 @@
             <h1 id="collection-title" tabindex="-1">棉家宝贝</h1>
             <span id="count-label" class="count" aria-live="polite">共 0 位宝贝</span>
           </div>
-          <p>宝贝们的名字、照片和到家故事都收在这里。</p>
         </div>
         <a id="add-toy" class="button primary" href="#baby/new"><span class="icon icon-plus" aria-hidden="true"></span>登记宝贝</a>
       </div>
@@ -101,6 +103,7 @@
             <option value="figure">手办模型</option>
             <option value="doll">娃娃</option>
             <option value="other">其他</option>
+            <option value="none">未分类</option>
           </select>
           <span class="chevron" aria-hidden="true"></span>
         </div>
@@ -120,10 +123,18 @@
       <div class="page-heading">
         <div>
           <h1 id="dialog-title" tabindex="-1">登记宝贝</h1>
-          <p>先记下宝贝的名字和家庭，再添一张照片或一点小故事。</p>
         </div>
       </div>
       <form id="toy-form" class="form-panel">
+        <div class="name-block">
+            <div class="field">
+              <label for="toy-name">宝贝名称 <span class="required" aria-hidden="true">*</span></label>
+              <input id="toy-name" type="text" maxlength="48" placeholder="例如：栗子" required>
+            </div>
+            <p id="form-error" class="form-error wide" role="alert" hidden></p>
+        </div>
+        <details id="extras">
+          <summary>照片和更多资料（选填）</summary>
         <div class="form-content">
           <div class="form-photo">
             <div class="photo-stage">
@@ -138,17 +149,13 @@
 
           <div class="form-fields">
             <div class="field">
-              <label for="toy-name">宝贝名称 <span class="required" aria-hidden="true">*</span></label>
-              <input id="toy-name" type="text" maxlength="48" placeholder="例如：栗子" required>
-            </div>
-            <div class="field">
-              <label for="toy-family">家庭名称 <span class="required" aria-hidden="true">*</span></label>
-              <input id="toy-family" type="text" maxlength="48" placeholder="例如：栗子棉家" required>
+              <label for="toy-family">家庭名称</label>
+              <input id="toy-family" type="text" maxlength="48" placeholder="例如：栗子棉家">
             </div>
             <div class="field">
               <label for="toy-category">宝贝类别</label>
               <div class="select-wrap">
-                <select id="toy-category">
+                <select id="toy-category"><option value="none">未分类</option>
                   <option value="plush">毛绒宝贝</option>
                   <option value="figure">手办模型</option>
                   <option value="doll">娃娃</option>
@@ -165,9 +172,9 @@
               <label for="toy-notes">宝贝小故事 <span class="optional">选填</span></label>
               <textarea id="toy-notes" rows="4" maxlength="500" placeholder="它是怎么来到棉家的？"></textarea>
             </div>
-            <p id="form-error" class="form-error wide" role="alert" hidden></p>
           </div>
         </div>
+        </details>
         <footer class="form-actions">
           <button id="remove-toy" class="text-button danger" type="button" hidden>删除档案</button>
           <div class="form-save">

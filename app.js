@@ -6,6 +6,7 @@ const brandName = "幸福棉一家";
 const newBabyTitle = "登记宝贝";
 const photoDataPattern = /^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 const categories = Object.freeze({
+  none: { name: "未分类", emoji: "🐻" },
   plush: { name: "毛绒宝贝", emoji: "🧸" },
   figure: { name: "手办模型", emoji: "🤖" },
   doll: { name: "娃娃", emoji: "🎀" },
@@ -84,7 +85,7 @@ function decodeRecords(source) {
   return backup.toys.map((record) => {
     const { id, name, family, category, date, notes, photo } = record ?? {};
     if (typeof id !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(id) || seen.has(id) ||
-        !isText(name, 48) || !name.trim() || !isText(family, 48) || !family.trim() ||
+        !isText(name, 48) || !name.trim() || !isText(family, 48) ||
         !isCategory(category) || typeof date !== "string" || !isDate(date) ||
         !isText(notes, 500) || !validPhoto(photo)) {
       throw new Error("备份含有不完整的档案");
@@ -168,9 +169,9 @@ function toyCard(toy) {
   const edit = element("a", "toy-edit", "编辑");
   edit.href = archiveHash(toy.id);
   edit.setAttribute("aria-label", `编辑${toy.name}的档案`);
-  meta.append(element("span", "toy-category", categories[toy.category].name), edit);
-  content.append(meta, element("h3", "toy-card-name", toy.name),
-    element("p", "toy-card-family", `家庭 · ${toy.family}`));
+  meta.append(element("span", "toy-category", toy.category === "none" ? "" : categories[toy.category].name), edit);
+  content.append(meta, element("h3", "toy-card-name", toy.name));
+  if (toy.family) content.append(element("p", "toy-card-family", `家庭 · ${toy.family}`));
   if (toy.notes) content.append(element("p", "toy-card-notes", toy.notes));
   if (toy.date) {
     const date = element("time", "toy-card-date", `到家日期 · ${toy.date.replaceAll("-", ".")}`);
@@ -192,7 +193,7 @@ function recentEntry(toy) {
 
 function renderHome() {
   byId("home-baby-count").textContent = toys.length;
-  byId("home-family-count").textContent = new Set(toys.map(({ family }) => family)).size;
+  byId("home-family-count").textContent = new Set(toys.map(({ family }) => family).filter(Boolean)).size;
   recent.replaceChildren(...toys.slice(0, 3).map(recentEntry));
   recent.hidden = toys.length === 0;
   byId("home-recent-empty").hidden = toys.length > 0;
@@ -219,7 +220,7 @@ function renderCollection() {
     const hasToys = toys.length > 0;
     byId("empty-title").textContent = hasToys ? "没有找到符合条件的宝贝" : "还没有棉家宝贝";
     byId("empty-description").textContent = hasToys ?
-      "试试其他关键词，或切换类别。" : "为第一位到家的宝贝写下名字、家庭和小故事。";
+      "试试其他关键词，或切换类别。" : "写下名字就能登记。";
     byId("empty-add").hidden = hasToys;
   }
 }
@@ -239,12 +240,13 @@ function setPhoto(photo) {
 
 function fillEditor(toy) {
   form.reset();
+  byId("extras").open = Boolean(toy);
   showFormError();
   editingId = toy?.id ?? null;
   byId("dialog-title").textContent = toy ? "编辑宝贝档案" : newBabyTitle;
   nameField.value = toy?.name ?? "";
   familyField.value = toy?.family ?? "";
-  categoryField.value = toy?.category ?? "plush";
+  categoryField.value = toy?.category ?? "none";
   dateField.value = toy?.date ?? "";
   notesField.value = toy?.notes ?? "";
   removeToy.hidden = toy === null;
@@ -403,9 +405,9 @@ form.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = nameField.value.trim();
   const family = familyField.value.trim();
-  if (!name || !family) {
-    showFormError("请填写宝贝名称和家庭名称。");
-    (name ? familyField : nameField).focus();
+  if (!name) {
+    showFormError("请填写宝贝名字。");
+    nameField.focus();
     return;
   }
   if (!isText(name, 48) || !isText(family, 48) || !isText(notesField.value, 500)) {
@@ -517,3 +519,25 @@ window.addEventListener("storage", (event) => {
 window.addEventListener("hashchange", renderRoute);
 reloadToys();
 renderRoute();
+
+byId("quick").addEventListener("submit", event => {
+  event.preventDefault();
+  const input = byId("quick-name");
+  const feedback = byId("quick-feedback");
+  const name = input.value.trim();
+  if (!name) {
+    feedback.textContent = "请写下宝贝的名字";
+    input.focus();
+    return;
+  }
+  try {
+    const toy = {id: makeId(), name, family: "", category: "none", date: "", notes: "", photo: ""};
+    changeToys(current => [toy, ...current]);
+    input.value = "";
+    render();
+    feedback.textContent = "已登记「" + name + "」";
+    input.focus();
+  } catch (error) {
+    feedback.textContent = error.message;
+  }
+});

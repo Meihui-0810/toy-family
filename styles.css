@@ -610,3 +610,28 @@ h1[tabindex="-1"]:focus { outline: none; }
   .hero-actions { align-items: flex-start; flex-direction: column; }
   .site-nav a .icon { display: none; }
 }
+
+@font-face {
+  font-family: "KuaiLe";
+  src: url("./ZCOOLKuaiLe-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+body, button, input, select, textarea { font-family: "KuaiLe", "Microsoft YaHei", sans-serif; }
+h1, h2, h3, .hero h1, .button, .brand, .field label, .site-nav a { font-weight: 400; }
+#quick { margin-top: 22px; gap: 10px; max-width: 390px; }
+#quick label { font-size: 21px; }
+.quick-row { display: flex; gap: 8px; }
+.quick-row input, #toy-name { min-width: 0; font-size: 19px; min-height: 48px; flex: 1; }
+.quick-row .button { font-size: 19px; padding-inline: 22px; }
+#quick-feedback { overflow-wrap: anywhere; }
+#quick-feedback:empty, .toy-category:empty, .recent-family:empty { display: none; }
+.form-view { max-width: 680px; }
+.name-block { padding: 22px 22px 0; }
+.name-block label { font-size: 19px; }
+#extras summary { cursor: pointer; padding: 18px 22px; color: #80552c; }
+#extras .form-content { padding-top: 0; }
+.field label, .button, .site-nav a { font-size: 16px; }
+@media(max-width: 600px) {
+  #quick { margin-top: 12px; }
+  .quick-row .button { padding-inline: 16px; }
+}
