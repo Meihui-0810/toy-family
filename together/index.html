@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pdtedobvpipugfiydqdq.supabase.co; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff9e9">
+  <meta name="description" content="幸福人咪家，记下人咪家宝贝的名字、家庭和到家故事。">
+  <link rel="manifest" href="./manifest.webmanifest?v=6">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="幸福人咪家">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <script src="./install.js?v=5" defer></script>
+  <title>幸福人咪家</title>
+  <meta property="og:title" content="幸福人咪家 · 双人版">
+  <meta property="og:description" content="一起登记宝贝，分享照片和到家的故事。">
+  <meta property="og:image" content="https://meihui-0810.github.io/toy-family/icon-512.png">
+  <meta property="og:url" content="https://meihui-0810.github.io/toy-family/together/">
+  <link rel="icon" href="../icon-192.png" type="image/png">
+  <link rel="stylesheet" href="./styles.css?v=7">
+  <script src="./app.js?v=7" defer></script>
+  <script src="./family.js?v=7" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到页面内容</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="#home" class="brand" aria-label="幸福人咪家首页">
+        <span class="brand-mark" aria-hidden="true"><span class="bear-face"><i></i></span></span>
+        <span>幸福人咪家</span>
+      </a>
+      <button id="install" hidden>＋ 添加到主屏幕</button>
+      <nav class="site-nav" aria-label="主要页面">
+        <a href="#home" data-route="home" aria-current="page"><span class="icon icon-home" aria-hidden="true"></span>首页</a>
+        <a href="#babies" data-route="babies"><span class="icon icon-grid" aria-hidden="true"></span>人咪家宝贝</a>
+        <a href="#family" data-route="family"><span class="icon icon-heart" aria-hidden="true"></span>我的家庭</a>
+      </nav>
+    </div>
+  </header>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <img src="../bear-180.png" width="68" height="68" alt="">
+    <h2 id="guide-title">添加到主屏幕</h2>
+    <p id="steps"></p>
+    <p class="tip">添加到主屏幕后如果看不到家庭，请用「我的家庭」里的个人恢复码重新连接。</p>
+    <form method="dialog"><button class="button primary">知道了</button></form>
+  </dialog>
+
+  <main class="shell main-shell" id="main-content">
+    <section id="page-home" class="page-view home-view" aria-labelledby="home-title">
+      <a class="family-strip" href="#family"><span class="icon icon-heart" aria-hidden="true"></span><span id="home-sync">和另一个人一起记录</span><span id="home-action">创建或加入家庭</span></a>
+      <div class="hero">
+        <div class="hero-copy">
+          <h1 id="home-title" tabindex="-1">幸福<span>人咪家</span></h1>
+          <form id="quick" class="field">
+            <label for="quick-name">宝贝叫什么名字？</label>
+            <div class="quick-row">
+              <input id="quick-name" maxlength="48" placeholder="输入名字" required autocomplete="off">
+              <button class="button primary">登记</button>
+            </div>
+            <span id="quick-feedback" role="status"></span>
+          </form>
+        </div>
+        <div class="hero-picture">
+          <span class="sparkle sparkle-one" aria-hidden="true">✦</span>
+          <span class="sparkle sparkle-two" aria-hidden="true">✧</span>
+          <span class="sparkle sparkle-three" aria-hidden="true">♥</span>
+          <span class="sparkle sparkle-four" aria-hidden="true">✦</span>
+          <img src="../toy-family.webp" alt="坐在一起的毛绒兔、小熊和小猫" width="900" height="600" fetchpriority="high">
+        </div>
+      </div>
+
+      <div class="home-dashboard">
+        <section class="dashboard-panel recent-panel" aria-labelledby="recent-title">
+          <div class="panel-heading">
+            <h2 id="recent-title">最近登记的宝贝</h2>
+            <a href="#babies" class="inline-link">查看全部 <span aria-hidden="true">→</span></a>
+          </div>
+          <div id="home-recent" class="recent-list" hidden></div>
+          <div id="home-recent-empty" class="recent-empty">
+            <span class="soft-mark" aria-hidden="true"><span class="icon icon-heart"></span></span>
+            <p>第一位人咪家宝贝，等你带它回家。</p>
+          </div>
+        </section>
+        <section class="dashboard-panel stats-panel" aria-labelledby="stats-title">
+          <div class="panel-heading">
+            <h2 id="stats-title">人咪家小记</h2>
+          </div>
+          <dl class="stats">
+            <div class="stat">
+              <dt>人咪家宝贝</dt>
+              <dd><strong id="home-baby-count">0</strong><span>位</span></dd>
+            </div>
+            <div class="stat">
+              <dt>宝贝家庭</dt>
+              <dd><strong id="home-family-count">0</strong><span>户</span></dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+    </section>
+
+    <section id="page-babies" class="page-view" aria-labelledby="collection-title" hidden>
+      <div class="page-heading collection-heading">
+        <div>
+          <div class="heading-line">
+            <h1 id="collection-title" tabindex="-1">人咪家宝贝</h1>
+            <span id="count-label" class="count" aria-live="polite">共 0 位宝贝</span>
+          </div>
+        </div>
+        <a id="add-toy" class="button primary" href="#baby/new"><span class="icon icon-plus" aria-hidden="true"></span>登记宝贝</a>
+      </div>
+
+      <div class="collection-tools">
+        <div class="search-wrap">
+          <span class="icon icon-search" aria-hidden="true"></span>
+          <input id="search-input" type="search" placeholder="搜索宝贝名称或家庭" aria-label="搜索宝贝名称或家庭" autocomplete="off">
+          <button id="clear-search" class="icon-button clear-search" type="button" aria-label="清空搜索" hidden><span aria-hidden="true">×</span></button>
+        </div>
+        <div class="select-wrap filter-wrap">
+          <select id="category-filter" aria-label="按类别筛选">
+            <option value="all">全部类别</option>
+            <option value="plush">毛绒宝贝</option>
+            <option value="figure">手办模型</option>
+            <option value="doll">娃娃</option>
+            <option value="other">其他</option>
+            <option value="none">未分类</option>
+          </select>
+          <span class="chevron" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div id="toy-grid" class="toy-grid"></div>
+      <div id="empty-state" class="empty-state">
+        <span class="soft-mark large" aria-hidden="true"><span class="icon icon-box"></span></span>
+        <h2 id="empty-title">人咪家还没有宝贝</h2>
+        <p id="empty-description">登记第一位宝贝，慢慢把人咪家填满。</p>
+        <a id="empty-add" class="button quiet small" href="#baby/new"><span class="icon icon-plus" aria-hidden="true"></span>登记第一位宝贝</a>
+      </div>
+    </section>
+
+    <section id="page-baby" class="page-view form-view" aria-labelledby="dialog-title" hidden>
+      <a class="back-link inline-link" href="#babies"><span aria-hidden="true">←</span> 返回人咪家宝贝</a>
+      <div class="page-heading">
+        <div>
+          <h1 id="dialog-title" tabindex="-1">登记宝贝</h1>
+        </div>
+      </div>
+      <form id="toy-form" class="form-panel">
+        <div class="name-block">
+            <div class="field">
+              <label for="toy-name">宝贝名称 <span class="required" aria-hidden="true">*</span></label>
+              <input id="toy-name" type="text" maxlength="48" placeholder="例如：栗子" required>
+            </div>
+            <p id="form-error" class="form-error wide" role="alert" hidden></p>
+        </div>
+        <details id="extras">
+          <summary>照片和更多资料（选填）</summary>
+        <div class="form-content">
+          <div class="form-photo">
+            <div class="photo-stage">
+              <span class="photo-placeholder" aria-hidden="true"><span class="icon icon-camera"></span></span>
+              <div id="photo-preview" hidden></div>
+            </div>
+            <div class="photo-actions">
+              <label class="button quiet small photo-picker"><span class="icon icon-plus" aria-hidden="true"></span> 选择照片<input id="toy-photo" type="file" accept="image/*" aria-label="选择宝贝照片"></label>
+              <button id="remove-photo" class="text-button" type="button" hidden>移除照片</button>
+            </div>
+          </div>
+
+          <div class="form-fields">
+            <div class="field">
+              <label for="toy-family">家庭名称</label>
+              <input id="toy-family" type="text" maxlength="48" placeholder="例如：栗子家">
+            </div>
+            <div class="field">
+              <label for="toy-category">宝贝类别</label>
+              <div class="select-wrap">
+                <select id="toy-category"><option value="none">未分类</option>
+                  <option value="plush">毛绒宝贝</option>
+                  <option value="figure">手办模型</option>
+                  <option value="doll">娃娃</option>
+                  <option value="other">其他</option>
+                </select>
+                <span class="chevron" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="toy-date">到家日期 <span class="optional">选填</span></label>
+              <input id="toy-date" type="date">
+            </div>
+            <div class="field wide">
+              <label for="toy-notes">宝贝小故事 <span class="optional">选填</span></label>
+              <textarea id="toy-notes" rows="4" maxlength="500" placeholder="它是怎么来到人咪家的？"></textarea>
+            </div>
+          </div>
+        </div>
+        </details>
+        <footer class="form-actions">
+          <button id="remove-toy" class="text-button danger" type="button" hidden>删除档案</button>
+          <div class="form-save">
+            <a id="cancel-edit" class="button neutral" href="#babies">取消</a>
+            <button class="button primary" type="submit">保存档案</button>
+          </div>
+        </footer>
+      </form>
+    </section>
+
+    <section id="page-family" class="page-view form-view" aria-labelledby="family-title" hidden>
+      <div class="page-heading"><div><h1 id="family-title" tabindex="-1">我的家庭</h1>
+        <p id="family-state" role="status">用邀请码连接两个人的家。</p></div>
+        <span class="count" id="members" hidden></span>
+      </div>
+      <div id="unpaired" class="family-block">
+        <div class="backup-card">
+          <h2>新建一个家</h2>
+          <p>一人创建，另一人输入邀请码。加入后，两人都能查看、登记、编辑和删除宝贝。</p>
+          <button class="button primary" id="create">创建家庭</button>
+        </div>
+        <form class="backup-card" id="join">
+          <h2>加入对方的家</h2>
+          <p>已经收到邀请？直接粘贴对方发来的邀请码。</p>
+          <div class="quick-row">
+            <input id="code" aria-label="家庭邀请码" required placeholder="16 位邀请码" maxlength="32" autocomplete="off" spellcheck="false">
+            <button class="button quiet">加入</button>
+          </div>
+        </form>
+        <details class="family-details">
+          <summary>换了设备？用个人恢复码找回家庭</summary>
+          <form id="restore" class="quick-row">
+            <input id="restore-key" required aria-label="个人恢复码" placeholder="粘贴自己的恢复码" type="password" autocomplete="off">
+            <button class="button quiet">找回</button>
+          </form>
+        </details>
+      </div>
+      <div id="connected" class="family-block" hidden>
+        <div class="backup-card" id="invite-panel" hidden>
+          <h2>邀请另一位家人</h2>
+          <p>请私下发给对方。30 分钟内有效，使用一次就失效。</p>
+          <output id="invite"></output>
+          <div class="quick-row">
+            <button id="copy-code" class="button primary" hidden>复制邀请码</button>
+            <button id="copy-url" class="button quiet">复制网址</button>
+            <button id="renew" class="button quiet">生成邀请码</button>
+          </div>
+        </div>
+        <div id="together" class="backup-card" hidden>
+          <h2>两位家人都到齐啦</h2>
+          <p>邀请码已失效。你们登记的宝贝、照片和故事都会自动同步。</p>
+          <a href="#babies" class="button primary">查看人咪家宝贝</a>
+        </div>
+        <div class="backup-card">
+          <h2>保存我的恢复码</h2>
+          <p>换手机或清除网站数据后，用它找回你的身份。请单独保存，别发给对方。拿到它的人能查看和修改档案。</p>
+          <button class="button quiet" id="copy-key">复制个人恢复码</button>
+        </div>
+      </div>
+      <p id="family-error" class="form-error" role="alert" hidden></p>
+      <details class="family-details">
+        <summary>资料管理</summary>
+        <p>同一浏览器中的旧站档案可直接加入家庭。换设备时，可导入旧站导出的 JSON。相同编号只保留一份。</p>
+        <div class="quick-row">
+          <button id="import-data" class="button quiet">导入旧档案</button>
+          <input id="import-file" type="file" accept=".json,application/json" hidden>
+          <button id="export-data" class="button neutral">导出档案</button>
+        </div>
+        <button id="migrate" class="text-button" hidden>把本机和旧站档案加入家庭</button>
+      </details>
+      <button id="disconnect" class="text-button danger" hidden>断开本机连接</button>
+    </section>
+
+    <noscript><p class="message">请在浏览器中启用 JavaScript 后使用幸福人咪家。</p></noscript>
+  </main>
+
+  <footer class="shell site-footer">
+    <span><span class="footer-heart" aria-hidden="true">♥</span> 幸福人咪家</span>
+    <a href="#family" id="footer-sync">当前为本机模式</a>
+  </footer>
+  <p id="status-message" class="message status-message" role="status" aria-live="polite" hidden></p>
+</body>
+</html>
