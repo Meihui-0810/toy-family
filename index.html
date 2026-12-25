@@ -4,30 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff9e9">
-  <meta name="description" content="幸福棉一家，记下棉家宝贝的名字、家庭和到家故事。">
-  <link rel="manifest" href="./manifest.webmanifest?v=5">
+  <meta name="description" content="幸福人咪家，记下人咪家宝贝的名字、家庭和到家故事。">
+  <link rel="manifest" href="./manifest.webmanifest?v=6">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-title" content="幸福棉一家">
+  <meta name="apple-mobile-web-app-title" content="幸福人咪家">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <script src="./install.js?v=5" defer></script>
-  <title>幸福棉一家</title>
+  <title>幸福人咪家</title>
   <link rel="icon" href="./icon-192.png" type="image/png">
   <link rel="stylesheet" href="./styles.css?v=5">
-  <script src="./app.js?v=3" defer></script>
+  <script src="./app.js?v=6" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">跳到页面内容</a>
   <header class="site-header">
     <div class="shell header-inner">
-      <a href="#home" class="brand" aria-label="幸福棉一家首页">
+      <a href="#home" class="brand" aria-label="幸福人咪家首页">
         <span class="brand-mark" aria-hidden="true"><span class="bear-face"><i></i></span></span>
-        <span>幸福棉一家</span>
+        <span>幸福人咪家</span>
       </a>
       <button id="install" hidden>＋ 添加到主屏幕</button>
       <nav class="site-nav" aria-label="主要页面">
         <a href="#home" data-route="home" aria-current="page"><span class="icon icon-home" aria-hidden="true"></span>首页</a>
-        <a href="#babies" data-route="babies"><span class="icon icon-grid" aria-hidden="true"></span>棉家宝贝</a>
+        <a href="#babies" data-route="babies"><span class="icon icon-grid" aria-hidden="true"></span>人咪家宝贝</a>
         <a href="#backup" data-route="backup"><span class="icon icon-box" aria-hidden="true"></span>资料备份</a>
       </nav>
     </div>
@@ -44,7 +44,7 @@
     <section id="page-home" class="page-view home-view" aria-labelledby="home-title">
       <div class="hero">
         <div class="hero-copy">
-          <h1 id="home-title" tabindex="-1">幸福<span>棉一家</span></h1>
+          <h1 id="home-title" tabindex="-1">幸福<span>人咪家</span></h1>
           <form id="quick" class="field">
             <label for="quick-name">宝贝叫什么名字？</label>
             <div class="quick-row">
@@ -72,16 +72,16 @@
           <div id="home-recent" class="recent-list" hidden></div>
           <div id="home-recent-empty" class="recent-empty">
             <span class="soft-mark" aria-hidden="true"><span class="icon icon-heart"></span></span>
-            <p>第一位棉家宝贝，等你带它回家。</p>
+            <p>第一位人咪家宝贝，等你带它回家。</p>
           </div>
         </section>
         <section class="dashboard-panel stats-panel" aria-labelledby="stats-title">
           <div class="panel-heading">
-            <h2 id="stats-title">棉家小记</h2>
+            <h2 id="stats-title">人咪家小记</h2>
           </div>
           <dl class="stats">
             <div class="stat">
-              <dt>棉家宝贝</dt>
+              <dt>人咪家宝贝</dt>
               <dd><strong id="home-baby-count">0</strong><span>位</span></dd>
             </div>
             <div class="stat">
@@ -97,7 +97,7 @@
       <div class="page-heading collection-heading">
         <div>
           <div class="heading-line">
-            <h1 id="collection-title" tabindex="-1">棉家宝贝</h1>
+            <h1 id="collection-title" tabindex="-1">人咪家宝贝</h1>
             <span id="count-label" class="count" aria-live="polite">共 0 位宝贝</span>
           </div>
         </div>
@@ -126,14 +126,14 @@
       <div id="toy-grid" class="toy-grid"></div>
       <div id="empty-state" class="empty-state">
         <span class="soft-mark large" aria-hidden="true"><span class="icon icon-box"></span></span>
-        <h2 id="empty-title">棉家还没有宝贝</h2>
-        <p id="empty-description">登记第一位宝贝，慢慢把棉家填满。</p>
+        <h2 id="empty-title">人咪家还没有宝贝</h2>
+        <p id="empty-description">登记第一位宝贝，慢慢把人咪家填满。</p>
         <a id="empty-add" class="button quiet small" href="#baby/new"><span class="icon icon-plus" aria-hidden="true"></span>登记第一位宝贝</a>
       </div>
     </section>
 
     <section id="page-baby" class="page-view form-view" aria-labelledby="dialog-title" hidden>
-      <a class="back-link inline-link" href="#babies"><span aria-hidden="true">←</span> 返回棉家宝贝</a>
+      <a class="back-link inline-link" href="#babies"><span aria-hidden="true">←</span> 返回人咪家宝贝</a>
       <div class="page-heading">
         <div>
           <h1 id="dialog-title" tabindex="-1">登记宝贝</h1>
@@ -164,7 +164,7 @@
           <div class="form-fields">
             <div class="field">
               <label for="toy-family">家庭名称</label>
-              <input id="toy-family" type="text" maxlength="48" placeholder="例如：栗子棉家">
+              <input id="toy-family" type="text" maxlength="48" placeholder="例如：栗子家">
             </div>
             <div class="field">
               <label for="toy-category">宝贝类别</label>
@@ -184,7 +184,7 @@
             </div>
             <div class="field wide">
               <label for="toy-notes">宝贝小故事 <span class="optional">选填</span></label>
-              <textarea id="toy-notes" rows="4" maxlength="500" placeholder="它是怎么来到棉家的？"></textarea>
+              <textarea id="toy-notes" rows="4" maxlength="500" placeholder="它是怎么来到人咪家的？"></textarea>
             </div>
           </div>
         </div>
@@ -203,36 +203,36 @@
       <div class="page-heading">
         <div>
           <h1 id="backup-title" tabindex="-1">资料备份</h1>
-          <p>换手机或浏览器时，带上棉家宝贝的档案和照片。</p>
+          <p>换手机或浏览器时，带上人咪家宝贝的档案和照片。</p>
         </div>
       </div>
 
       <div class="backup-grid">
         <section class="backup-card" aria-labelledby="export-title">
           <span class="soft-mark" aria-hidden="true"><span class="icon icon-arrow-out"></span></span>
-          <h2 id="export-title">导出棉家档案</h2>
+          <h2 id="export-title">导出人咪家档案</h2>
           <p>把当前浏览器里的宝贝档案和照片下载成一份 JSON 备份。</p>
           <button id="export-data" class="button primary" type="button">导出备份</button>
         </section>
         <section class="backup-card" aria-labelledby="import-title">
           <span class="soft-mark sage" aria-hidden="true"><span class="icon icon-arrow-in"></span></span>
           <h2 id="import-title">导入旧备份</h2>
-          <p>选择之前导出的 JSON 文件，把备份里的新档案加入棉家。</p>
+          <p>选择之前导出的 JSON 文件，把备份里的新档案加入人咪家。</p>
           <button id="import-data" class="button neutral" type="button">选择备份文件</button>
           <input id="import-file" type="file" accept=".json,application/json" hidden>
         </section>
       </div>
       <aside class="backup-note">
         <span class="icon icon-box" aria-hidden="true"></span>
-        <p>棉家档案保存在当前浏览器。清除网站数据前，可以先保存一份备份。</p>
+        <p>人咪家档案保存在当前浏览器。清除网站数据前，可以先保存一份备份。</p>
       </aside>
     </section>
 
-    <noscript><p class="message">请在浏览器中启用 JavaScript 后使用幸福棉一家。</p></noscript>
+    <noscript><p class="message">请在浏览器中启用 JavaScript 后使用幸福人咪家。</p></noscript>
   </main>
 
   <footer class="shell site-footer">
-    <span><span class="footer-heart" aria-hidden="true">♥</span> 幸福棉一家</span>
+    <span><span class="footer-heart" aria-hidden="true">♥</span> 幸福人咪家</span>
     <a href="#backup">档案保存在当前浏览器</a>
   </footer>
   <p id="status-message" class="message status-message" role="status" aria-live="polite" hidden></p>

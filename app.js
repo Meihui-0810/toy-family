@@ -2,7 +2,7 @@
 
 const storageKey = "toy-family-registry-v1";
 const schemaVersion = 1;
-const brandName = "幸福棉一家";
+const brandName = "幸福人咪家";
 const newBabyTitle = "登记宝贝";
 const photoDataPattern = /^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 const categories = Object.freeze({
@@ -218,7 +218,7 @@ function renderCollection() {
 
   if (filtered.length === 0) {
     const hasToys = toys.length > 0;
-    byId("empty-title").textContent = hasToys ? "没有找到符合条件的宝贝" : "还没有棉家宝贝";
+    byId("empty-title").textContent = hasToys ? "没有找到符合条件的宝贝" : "还没有人咪家宝贝";
     byId("empty-description").textContent = hasToys ?
       "试试其他关键词，或切换类别。" : "写下名字就能登记。";
     byId("empty-add").hidden = hasToys;
@@ -300,7 +300,7 @@ function renderRoute() {
       link.removeAttribute("aria-current");
     }
   }
-  const titles = { babies: "棉家宝贝", backup: "资料备份", baby: toy?.name ?? newBabyTitle };
+  const titles = { babies: "人咪家宝贝", backup: "资料备份", baby: toy?.name ?? newBabyTitle };
   document.title = route === "home" ? brandName : `${titles[route]} · ${brandName}`;
   pageHeading(pages[route])?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -442,7 +442,7 @@ form.addEventListener("submit", (event) => {
     }
     render();
     returnToCollection();
-    showStatus(isEditing ? "宝贝档案已更新" : "已登记棉家宝贝");
+    showStatus(isEditing ? "宝贝档案已更新" : "已登记人咪家宝贝");
   } catch (error) {
     showFormError(error.message);
   }
