@@ -5,9 +5,24 @@
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const mobile = ios || /Android/.test(navigator.userAgent) || matchMedia("(pointer: coarse)").matches;
   let promptEvent;
+  const viewport = document.querySelector('meta[name="viewport"]');
+  const normalViewport = viewport.content;
+  const root = document.documentElement;
+  function blockZoom(event) {
+    if (root.classList.contains("installed") && event.cancelable &&
+        (event.type !== "touchmove" || event.touches.length > 1)) {
+      event.preventDefault();
+    }
+  }
+  for (const type of ["gesturestart", "gesturechange", "touchmove"]) {
+    document.addEventListener(type, blockZoom, { passive: false, capture: true });
+  }
   function sync() {
     const active = standalone.matches || navigator.standalone === true;
     document.documentElement.classList.toggle("installed", active);
+    viewport.content = active
+      ? normalViewport + ", minimum-scale=1, maximum-scale=1, user-scalable=no"
+      : normalViewport;
     button.hidden = active || !mobile;
   }
   sync();

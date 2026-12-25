@@ -671,3 +671,10 @@ body {
   #install { padding-inline: 8px; font-size: 14px; }
   .header-inner .brand { gap: 5px; font-size: 16px; }
 }
+
+/* Keep one-finger scrolling in the installed app. */
+html.installed, .installed body, .installed body * {
+  touch-action: pan-x pan-y;
+}
+html.installed { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+.installed :is(input, select, textarea) { font-size: max(16px, 1rem); }
