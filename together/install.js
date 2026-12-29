@@ -26,6 +26,41 @@
     button.hidden = active || !mobile;
   }
   sync();
+  // Increment data-release in index.html and change the URL of each updated asset.
+  const release = Number(root.dataset.release);
+  let checking = false;
+  let nextRelease = 0;
+  function applyUpdate() {
+    if (!nextRelease || document.hidden || location.hash.startsWith("#baby/") ||
+        document.querySelector("dialog[open], main button:disabled") ||
+        ["quick-name", "code", "restore-key", "search-input"].some(id => document.getElementById(id)?.value)) return;
+    const target = new URL(location.href);
+    if (target.searchParams.get("release") === String(nextRelease)) return;
+    target.searchParams.set("release", nextRelease);
+    location.replace(target.href);
+  }
+
+  async function checkRelease() {
+    if (checking || document.hidden || !release) return;
+    checking = true;
+    try {
+      const url = new URL("./", location.href);
+      url.searchParams.set("check", Date.now());
+      const response = await fetch(url, {cache:"no-store", signal:AbortSignal.timeout(8000)});
+      if (!response.ok) return;
+      const html = await response.text();
+      const latest = Number(html.match(/<html\b[^>]*\bdata-release="(\d+)"/i)?.[1]);
+      if (latest > release) {
+        nextRelease = latest;
+        applyUpdate();
+      }
+    } catch { /* Keep the loaded app usable while offline. */ }
+    finally { checking = false; }
+  }
+  window.addEventListener("pageshow", checkRelease);
+  window.addEventListener("online", checkRelease);
+  document.addEventListener("visibilitychange", checkRelease);
+  window.addEventListener("hashchange", applyUpdate);
   standalone.addEventListener?.("change", sync);
   window.addEventListener("beforeinstallprompt", event => {
     if (!mobile) return;
