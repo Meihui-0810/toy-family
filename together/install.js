@@ -31,6 +31,7 @@
   let checking = false;
   let nextRelease = 0;
   function applyUpdate() {
+    if (typeof session !== "undefined" && (session?.dirty || saving || processingPhoto)) return;
     if (!nextRelease || document.hidden || location.hash.startsWith("#baby/") ||
         document.querySelector("dialog[open], main button:disabled") ||
         ["quick-name", "code", "restore-key", "search-input"].some(id => document.getElementById(id)?.value)) return;
@@ -61,6 +62,7 @@
   window.addEventListener("online", checkRelease);
   document.addEventListener("visibilitychange", checkRelease);
   window.addEventListener("hashchange", applyUpdate);
+  window.addEventListener("archive-navigation-complete", applyUpdate);
   standalone.addEventListener?.("change", sync);
   window.addEventListener("beforeinstallprompt", event => {
     if (!mobile) return;

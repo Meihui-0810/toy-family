@@ -778,3 +778,7 @@ button:disabled {cursor:wait; opacity:.6;}
 @media(max-width:374px){
   .collection-heading .heading-line {display:grid; justify-items:start;}
 }
+
+.auto-save {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;color:#556534;font-size:15px;}
+.save-error {color:#952f23;}
+#save-state.save-error {display:none;}

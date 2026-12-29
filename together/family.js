@@ -108,7 +108,7 @@ async function syncFamily() {
 }
 
 async function poll() {
-  if (!member || busy || refreshing || document.hidden) return;
+  if (!member || busy || saving || refreshing || document.hidden) return;
   try { await syncFamily(); }
   catch (error) {
     if (!household) {
@@ -246,7 +246,7 @@ window.addEventListener("storage", event => {
   if (event.key === memberKey || event.key === null) location.reload();
   else if (!member && event.key === storageKey) reloadToys();
 });
-window.addEventListener("hashchange", renderRoute);
+window.addEventListener("hashchange", navigate);
 window.addEventListener("online", poll);
 document.addEventListener("visibilitychange", poll);
 setInterval(poll, 8000);

@@ -310,7 +310,10 @@ function renderRoute() {
   photoRequest += 1;
   processingPhoto = false;
   editingId = null;
+  session = null;
+  composing = false;
   if (route === "baby") fillEditor(toy);
+  if (route === "baby" || route === "register") startSession(toy,route==="register");
 
   for (const [name, page] of Object.entries(pages)) {
     const active = route === name;
@@ -334,6 +337,7 @@ function renderRoute() {
 function returnToCollection() {
   replaceHash("#home");
   renderRoute();
+  window.dispatchEvent(new Event("archive-navigation-complete"));
 }
 
 async function compressPhoto(file) {
@@ -380,10 +384,6 @@ function reloadToys() {
   render();
 }
 
-const cancelEdit = byId("cancel-edit");
-if (cancelEdit.tagName !== "A") {
-  cancelEdit.addEventListener("click", returnToCollection);
-}
 document.querySelector('a.skip-link[href="#main-content"]')?.addEventListener("click", (event) => {
   const heading = pageHeading(Object.values(pages).find((page) => !page.hidden));
   if (!heading) return;
@@ -398,11 +398,15 @@ clearSearch.addEventListener("click", () => {
   search.focus();
 });
 
-photoField.addEventListener("change", async () => {
+photoField.addEventListener("change", () => {
+  photoTask = selectPhoto();
+});
+async function selectPhoto() {
   const file = photoField.files[0];
   if (!file) return;
   const request = ++photoRequest;
   processingPhoto = true;
+  reportSave("正在处理照片…");
   photoField.value = "";
   showFormError();
   try {
@@ -410,72 +414,255 @@ photoField.addEventListener("change", async () => {
     if (request === photoRequest) {
       if (!validPhoto(photo)) throw new Error("照片太大。请换一张尺寸更小的照片。");
       setPhoto(photo);
-      showFormError();
+      scheduleSave(0);
     }
   } catch (error) {
-    if (request === photoRequest) showFormError(error.message);
+    if (request === photoRequest) reportSave(error.message,true);
   } finally {
     if (request === photoRequest) processingPhoto = false;
   }
-});
+}
 removePhoto.addEventListener("click", () => {
   photoRequest += 1;
   processingPhoto = false;
   photoField.value = "";
   setPhoto("");
-  showFormError();
+  scheduleSave(0);
 });
 
-form.addEventListener("submit", (event) => {
+const quick = byId("quick");
+const quickName = byId("quick-name");
+let session = null;
+let saveTimer;
+let saving = null;
+let composing = false;
+let pendingRoute = null;
+let photoTask = null;
+
+function reportSave(text, error = false) {
+  const label = byId(session.quick ? "quick-feedback" : "save-state");
+  label.textContent = text;
+  label.classList.toggle("save-error", error);
+  if (!session.quick) showFormError(error ? text : "");
+  byId("discard-draft").hidden = !error || session.quick;
+}
+
+function startSession(toy, isQuick) {
+  const key = "renmi-draft:" + (member ? member.slice(0,16) : "local") + ":" +
+    (isQuick ? "quick" : toy?.id || "new");
+  session = {key, quick:isQuick, id:toy?.id || makeId(), exists:!!toy,
+    version:toy?.version || "", dirty:false, hash:location.hash, conflict:false};
+  if (isQuick) {
+    quickName.value = "";
+    quick.querySelector("button").textContent = "登记";
+    quick.querySelector(".detailed-link").href = "#baby/new";
+  }
+  reportSave(isQuick ? "" : "修改后自动保存");
+  let draft;
+  try { draft = JSON.parse(localStorage.getItem(key)); } catch { return; }
+  if (!draft?.record) return;
+  const r = draft.record;
+  const current = toys.find(t => t.id === r.id);
+  if (current && sameRecord(current,r)) {
+    clearDraft();
+    if (!toy && !isQuick) {
+      replaceHash(archiveHash(current.id));
+      fillEditor(current);
+      startSession(current,false);
+    }
+    return;
+  }
+  if (isQuick) quickName.value = r.name;
+  else {
+    nameField.value = r.name;
+    notesField.value = r.notes;
+    categoryField.value = r.category;
+    dateField.value = r.date;
+    byId("extras").open = true;
+    setPhoto(r.photo);
+  }
+  Object.assign(session,{id:r.id,version:draft.version,exists:draft.exists,dirty:true});
+  reportSave("已恢复本机草稿");
+  scheduleSave(500);
+}
+
+function snapshot() {
+  if (session.quick) return {id:session.id,name:quickName.value.trim(),family:"",category:"none",date:"",notes:"",photo:""};
+  return {id:session.id,name:nameField.value.trim(),family:originalFamily,
+    category:categoryField.value,date:dateField.value,notes:notesField.value.trim(),photo:currentPhoto};
+}
+
+function sameRecord(toy,r) {
+  return Object.keys(r).every(k => r[k] === toy[k]);
+}
+
+function clearDraft() {
+  try { localStorage.removeItem(session.key); } catch {}
+}
+
+function cacheDraft() {
+  try {
+    localStorage.setItem(session.key,JSON.stringify({record:snapshot(),version:session.version,exists:session.exists}));
+    return true;
+  } catch { return false; }
+}
+
+function scheduleSave(delay=650) {
+  if (!session) return;
+  clearTimeout(saveTimer);
+  session.dirty = true;
+  const cached = cacheDraft();
+  if (session.conflict) return;
+  if (!snapshot().name) {
+    reportSave(cached ? "草稿已留在本机，填写名字后自动保存" : "本机空间不足，请填写名字并保存",!cached);
+    return;
+  }
+  reportSave(processingPhoto ? "正在处理照片…" : "等待保存…");
+  if (!composing) saveTimer = setTimeout(flushSave,delay);
+}
+
+async function writeRecord(record) {
+  const s = session;
+  if (!member) {
+    changeToys(current => {
+      const existing = current.find(t => t.id === record.id);
+      if (s.exists && !existing) throw new Error("档案已删除，未覆盖原记录。");
+      return existing ? current.map(t => t.id === record.id ? record : t) : [record,...current];
+    });
+  } else {
+    try {
+      await api(s.exists ? "edit" : "add",{...record,version:s.version});
+    } catch (error) {
+      if (!error.message.includes("对方已")) throw error;
+    }
+    // Read back the new revision before another edit. Never adopt a partner's change.
+    await syncFamily();
+    const stored = toys.find(t=>t.id===record.id);
+    if (!stored || !sameRecord(stored,record)) {
+      s.conflict = true;
+      throw new Error("对方已修改或删除档案，未覆盖对方的内容。请保留需要的内容后重新打开。");
+    }
+    s.version = stored.version;
+  }
+  if (!s.exists) {
+    search.value = "";
+    categoryFilter.selectedIndex = 0;
+  }
+  s.exists = true;
+  if (s.quick) {
+    quick.querySelector("button").textContent = "下一位";
+    quick.querySelector(".detailed-link").href = archiveHash(s.id);
+  }
+  if (!s.quick) {
+    editingId = s.id;
+    editVersion = s.version;
+    removeToy.hidden = false;
+    byId("dialog-title").textContent = "编辑宝贝档案";
+  }
+  render();
+}
+
+async function saveChanges() {
+  try {
+    while (session.dirty) {
+      if (processingPhoto || composing || session.conflict) return false;
+      const record = snapshot();
+      if (!record.name) return false;
+      if (!isText(record.name,48) || !isText(record.notes,500) ||
+          !isCategory(record.category) || !isDate(record.date)) throw new Error("请检查名字、日期和备注。");
+      reportSave(member ? "正在同步到家庭…" : "正在保存…");
+      await writeRecord(record);
+      if (!sameRecord(snapshot(),record)) {
+        cacheDraft();
+        continue;
+      }
+      session.dirty = false;
+      clearDraft();
+      if (!session.quick && session.hash === "#baby/new") {
+        session.hash = archiveHash(session.id);
+        replaceHash(session.hash);
+      }
+      reportSave((member ? "已保存到共享家庭" : "已保存到本机") +
+        (session.quick ? "，继续输入会修改这位宝贝的名字" : ""));
+    }
+    return true;
+  } catch(error) {
+    reportSave("未确认保存。" + error.message,true);
+    return false;
+  }
+}
+
+function flushSave() {
+  clearTimeout(saveTimer);
+  if (saving) return saving;
+  if (!session || !session.dirty) return Promise.resolve(true);
+  saving = (async()=>{
+    if (photoTask) await photoTask;
+    while (refreshing || busy) await new Promise(resolve=>setTimeout(resolve,50));
+    return saveChanges();
+  })().finally(()=>{saving=null;});
+  return saving;
+}
+
+async function navigate() {
+  const target = location.hash;
+  if (!session || (!session.dirty && !saving && !processingPhoto)) {
+    renderRoute();
+    return;
+  }
+  pendingRoute = target;
+  replaceHash(session.hash);
+  if (photoTask) await photoTask;
+  const ok = await flushSave();
+  if (pendingRoute === null) return;
+  const next = pendingRoute;
+  pendingRoute = null;
+  if (!ok && snapshot().name && !session.conflict && !session.quick) return;
+  if (!ok && !cacheDraft()) {reportSave("无法保留草稿，请先完成保存。",true);return;}
+  replaceHash(next === "#baby/new" && session.quick && session.exists ? archiveHash(session.id) : next || "#home");
+  renderRoute();
+  window.dispatchEvent(new Event("archive-navigation-complete"));
+}
+
+for (const el of [nameField,notesField,quickName]) {
+  el.addEventListener("compositionstart",()=>{composing=true;});
+  el.addEventListener("compositionend",()=>{composing=false;scheduleSave();});
+  el.addEventListener("input",()=>scheduleSave(el===quickName?1000:650));
+}
+for (const el of [categoryField,dateField]) el.addEventListener("change",()=>scheduleSave(0));
+document.addEventListener("visibilitychange",()=>{if(document.hidden) flushSave();});
+window.addEventListener("pagehide",flushSave);
+window.addEventListener("online",()=>{if(session?.dirty) flushSave();});
+
+form.addEventListener("submit",async event=>{
   event.preventDefault();
-  const name = nameField.value.trim();
-  const family = originalFamily;
-  if (!name) {
-    showFormError("请填写宝贝名字。");
-    nameField.focus();
-    return;
-  }
-  if (!isText(name, 48) || !isText(family, 48) || !isText(notesField.value, 500)) {
-    showFormError("宝贝名称最多 48 个字，备注最多 500 个字。");
-    return;
-  }
-  if (!isCategory(categoryField.value) || !isDate(dateField.value)) {
-    showFormError("请检查类别和到家日期。");
-    return;
-  }
-  if (processingPhoto) {
-    showFormError("照片还在处理，请稍等再保存。");
-    return;
-  }
-
-  const record = {
-    id: editingId ?? makeId(), name, family, category: categoryField.value,
-    date: dateField.value, notes: notesField.value.trim(), photo: currentPhoto,
-  };
-  const isEditing = editingId !== null;
-  const version = editVersion;
-  runAction(async () => {
-    if (member) {
-      await api(isEditing ? "edit" : "add", {...record, version});
-      await refreshAfterWrite();
-    } else {
-      changeToys(current => {
-        if (!isEditing) return [record, ...current];
-        if (!current.some(toy => toy.id === record.id)) throw new Error("这份宝贝档案已被移除。");
-        return current.map(toy => toy.id === record.id ? record : toy);
-      });
-    }
-    if (!isEditing) {
-      search.value = "";
-      categoryFilter.selectedIndex = 0;
-    }
-    render();
-    if (!pages.baby.hidden) returnToCollection();
-    if (!failed) showStatus(isEditing ? "宝贝档案已更新" : "已登记人咪家宝贝");
-  }, showFormError);
+  if (photoTask) await photoTask;
+  if (!nameField.value.trim()) {showFormError("请填写宝贝名字。");return;}
+  if (!session.exists && !session.dirty) scheduleSave();
+  if (await flushSave()) returnToCollection();
 });
 
-removeToy.addEventListener("click", () => {
+quick.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if (!quickName.value.trim()) return;
+  const name = quickName.value.trim();
+  if (!session.exists && !session.dirty) scheduleSave();
+  if (await flushSave()) {
+    startSession(null,true);
+    reportSave("已登记「"+name+"」");
+    quickName.focus();
+  }
+});
+
+byId("discard-draft").onclick=()=>{
+  if (saving || !confirm("放弃本机未保存的修改，重新读取档案？")) return;
+  clearDraft();
+  location.reload();
+};
+
+
+removeToy.addEventListener("click", async () => {
+  if (processingPhoto || !(await flushSave())) return;
   const id = editingId;
   const version = editVersion;
   if (!id || !window.confirm("确定删除「" + nameField.value + "」的档案吗？" + (member ? "双方都将看不到这份档案。" : ""))) return;
@@ -532,29 +719,4 @@ importField.addEventListener("change", async () => {
   }
 
   runAction(() => addRecords(incoming));
-});
-
-byId("quick").addEventListener("submit", event => {
-  event.preventDefault();
-  const input = byId("quick-name");
-  const feedback = byId("quick-feedback");
-  const name = input.value.trim();
-  if (!name) {
-    feedback.textContent = "请写下宝贝的名字";
-    input.focus();
-    return;
-  }
-  const toy = {id: makeId(), name, family: "", category: "none", date: "", notes: "", photo: ""};
-  feedback.textContent = "正在登记…";
-  runAction(async () => {
-    if (member) {
-      await api("add",toy);
-      await refreshAfterWrite();
-    } else {
-      changeToys(current => [toy, ...current]);
-    }
-    input.value = "";
-    render();
-    feedback.textContent = "已登记「" + name + "」";
-  }, message => { feedback.textContent = message; }).then(() => input.focus());
 });
