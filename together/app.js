@@ -34,8 +34,8 @@ const formError = byId("form-error");
 const status = byId("status-message");
 const recent = byId("home-recent");
 const pages = {
-  home: byId("page-home"),
-  babies: byId("page-babies"),
+  register: byId("page-home"),
+  home: byId("page-babies"),
   baby: byId("page-baby"),
   family: byId("page-family"),
 };
@@ -147,7 +147,8 @@ function toyMedia(toy, className) {
   cover.dataset.category = toy.category;
   if (toy.photo) {
     const image = makePhoto(toy.photo);
-    image.loading = "lazy";
+    image.alt = toy.name + "的照片";
+    if (className === "toy-media") image.loading = "lazy";
     cover.append(image);
   } else {
     const placeholder = element("span", "toy-placeholder", categories[toy.category].emoji);
@@ -170,7 +171,7 @@ function toyCard(toy) {
   edit.href = archiveHash(toy.id);
   edit.setAttribute("aria-label", `编辑${toy.name}的档案`);
   meta.append(element("span", "toy-category", toy.category === "none" ? "" : categories[toy.category].name), edit);
-  content.append(meta, element("h3", "toy-card-name", toy.name));
+  content.append(element("h3", "toy-card-name", toy.name), meta);
   if (toy.family) content.append(element("p", "toy-card-family", `家庭 · ${toy.family}`));
   if (toy.notes) content.append(element("p", "toy-card-notes", toy.notes));
   if (toy.date) {
@@ -178,7 +179,11 @@ function toyCard(toy) {
     date.dateTime = toy.date;
     content.append(date);
   }
-  card.append(toyMedia(toy, "toy-media"), content);
+  const photoLink = element("a", "toy-link");
+  photoLink.href = edit.href;
+  photoLink.setAttribute("aria-label", "查看" + toy.name + "的档案");
+  photoLink.append(toyMedia(toy, "toy-media"));
+  card.append(photoLink, content);
   return card;
 }
 
@@ -191,7 +196,25 @@ function recentEntry(toy) {
   return link;
 }
 
+const heroImage = document.querySelector(".hero-picture img");
+const defaultCover = { src: heroImage.src, alt: heroImage.alt };
+let lastPhotos = new Map();
+let featuredId = null;
+
+function renderCover() {
+  const photos = toys.filter(toy => toy.photo);
+  const featured = photos.find(toy => lastPhotos.get(toy.id) !== toy.photo)
+    ?? photos.find(toy => toy.id === featuredId) ?? photos[0];
+  lastPhotos = new Map(photos.map(toy => [toy.id, toy.photo]));
+  featuredId = featured?.id ?? null;
+  const src = featured?.photo ?? defaultCover.src;
+  if (heroImage.src !== src) heroImage.src = src;
+  heroImage.alt = featured ? featured.name + "的照片" : defaultCover.alt;
+  heroImage.classList.toggle("family-photo", Boolean(featured));
+}
+
 function renderHome() {
+  renderCover();
   byId("home-baby-count").textContent = toys.length;
   byId("home-family-count").textContent = new Set(toys.map(({ family }) => family).filter(Boolean)).size;
   recent.replaceChildren(...toys.slice(0, 3).map(recentEntry));
@@ -222,6 +245,7 @@ function renderCollection() {
     byId("empty-description").textContent = hasToys ?
       "试试其他关键词，或切换类别。" : "写下名字就能登记。";
     byId("empty-add").hidden = hasToys;
+    byId("empty-picture").hidden = hasToys;
   }
 }
 
@@ -232,6 +256,7 @@ function render() {
 
 function setPhoto(photo) {
   currentPhoto = photo;
+  document.querySelector(".photo-placeholder").hidden = Boolean(photo);
   photoPreview.replaceChildren();
   photoPreview.hidden = !photo;
   removePhoto.hidden = !photo;
@@ -266,7 +291,7 @@ function renderRoute() {
   const hash = window.location.hash;
   let route = "home";
   let toy = null;
-  if (hash === "#babies" || hash === "#family") {
+  if (hash === "#register" || hash === "#family") {
     route = hash.slice(1);
   } else if (hash === "#baby/new") {
     route = "baby";
@@ -275,8 +300,8 @@ function renderRoute() {
     if (toy) {
       route = "baby";
     } else {
-      route = "babies";
-      replaceHash("#babies");
+      route = "home";
+      replaceHash("#home");
       showStatus("这份宝贝档案找不到了。", "error");
     }
   } else if (hash && hash !== "#home") {
@@ -293,7 +318,7 @@ function renderRoute() {
     page.hidden = !active;
     page.toggleAttribute("data-active", active);
   }
-  const navRoute = route === "baby" ? "babies" : route;
+  const navRoute = route === "baby" ? (toy ? "home" : "register") : route;
   for (const link of navLinks) {
     if (link.dataset.route === navRoute) {
       link.setAttribute("aria-current", "page");
@@ -301,14 +326,14 @@ function renderRoute() {
       link.removeAttribute("aria-current");
     }
   }
-  const titles = { babies: "人咪家宝贝", family: "我的家庭", baby: toy?.name ?? newBabyTitle };
+  const titles = { register: "登记", family: "我的家庭", baby: toy?.name ?? newBabyTitle };
   document.title = route === "home" ? brandName : `${titles[route]} · ${brandName}`;
   pageHeading(pages[route])?.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
 
 function returnToCollection() {
-  replaceHash("#babies");
+  replaceHash("#home");
   renderRoute();
 }
 

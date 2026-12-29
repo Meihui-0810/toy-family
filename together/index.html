@@ -19,8 +19,8 @@
   <meta property="og:image" content="https://meihui-0810.github.io/toy-family/icon-512.png">
   <meta property="og:url" content="https://meihui-0810.github.io/toy-family/together/">
   <link rel="icon" href="../icon-192.png" type="image/png">
-  <link rel="stylesheet" href="./styles.css?v=7">
-  <script src="./app.js?v=7" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=8">
+  <script src="./app.js?v=8" defer></script>
   <script src="./family.js?v=7" defer></script>
 </head>
 <body>
@@ -34,7 +34,7 @@
       <button id="install" hidden>＋ 添加到主屏幕</button>
       <nav class="site-nav" aria-label="主要页面">
         <a href="#home" data-route="home" aria-current="page"><span class="icon icon-home" aria-hidden="true"></span>首页</a>
-        <a href="#babies" data-route="babies"><span class="icon icon-grid" aria-hidden="true"></span>人咪家宝贝</a>
+        <a href="#register" data-route="register"><span class="icon icon-plus" aria-hidden="true"></span>登记</a>
         <a href="#family" data-route="family"><span class="icon icon-heart" aria-hidden="true"></span>我的家庭</a>
       </nav>
     </div>
@@ -48,7 +48,7 @@
   </dialog>
 
   <main class="shell main-shell" id="main-content">
-    <section id="page-home" class="page-view home-view" aria-labelledby="home-title">
+    <section id="page-home" class="page-view home-view" aria-labelledby="home-title" hidden>
       <a class="family-strip" href="#family"><span class="icon icon-heart" aria-hidden="true"></span><span id="home-sync">和另一个人一起记录</span><span id="home-action">创建或加入家庭</span></a>
       <div class="hero">
         <div class="hero-copy">
@@ -59,6 +59,7 @@
               <input id="quick-name" maxlength="48" placeholder="输入名字" required autocomplete="off">
               <button class="button primary">登记</button>
             </div>
+            <a href="#baby/new" class="inline-link detailed-link">添加照片和详细资料</a>
             <span id="quick-feedback" role="status"></span>
           </form>
         </div>
@@ -75,7 +76,7 @@
         <section class="dashboard-panel recent-panel" aria-labelledby="recent-title">
           <div class="panel-heading">
             <h2 id="recent-title">最近登记的宝贝</h2>
-            <a href="#babies" class="inline-link">查看全部 <span aria-hidden="true">→</span></a>
+            <a href="#home" class="inline-link">查看全部 <span aria-hidden="true">→</span></a>
           </div>
           <div id="home-recent" class="recent-list" hidden></div>
           <div id="home-recent-empty" class="recent-empty">
@@ -101,7 +102,7 @@
       </div>
     </section>
 
-    <section id="page-babies" class="page-view" aria-labelledby="collection-title" hidden>
+    <section id="page-babies" class="page-view" aria-labelledby="collection-title">
       <div class="page-heading collection-heading">
         <div>
           <div class="heading-line">
@@ -132,8 +133,8 @@
       </div>
 
       <div id="toy-grid" class="toy-grid"></div>
-      <div id="empty-state" class="empty-state">
-        <span class="soft-mark large" aria-hidden="true"><span class="icon icon-box"></span></span>
+      <div id="empty-state" class="empty-state" hidden>
+        <img id="empty-picture" src="../toy-family.webp" alt="" width="300" height="200">
         <h2 id="empty-title">人咪家还没有宝贝</h2>
         <p id="empty-description">登记第一位宝贝，慢慢把人咪家填满。</p>
         <a id="empty-add" class="button quiet small" href="#baby/new"><span class="icon icon-plus" aria-hidden="true"></span>登记第一位宝贝</a>
@@ -141,7 +142,7 @@
     </section>
 
     <section id="page-baby" class="page-view form-view" aria-labelledby="dialog-title" hidden>
-      <a class="back-link inline-link" href="#babies"><span aria-hidden="true">←</span> 返回人咪家宝贝</a>
+      <a class="back-link inline-link" href="#home"><span aria-hidden="true">←</span> 返回首页</a>
       <div class="page-heading">
         <div>
           <h1 id="dialog-title" tabindex="-1">登记宝贝</h1>
@@ -200,7 +201,7 @@
         <footer class="form-actions">
           <button id="remove-toy" class="text-button danger" type="button" hidden>删除档案</button>
           <div class="form-save">
-            <a id="cancel-edit" class="button neutral" href="#babies">取消</a>
+            <a id="cancel-edit" class="button neutral" href="#home">取消</a>
             <button class="button primary" type="submit">保存档案</button>
           </div>
         </footer>
@@ -248,7 +249,7 @@
         <div id="together" class="backup-card" hidden>
           <h2>两位家人都到齐啦</h2>
           <p>邀请码已失效。你们登记的宝贝、照片和故事都会自动同步。</p>
-          <a href="#babies" class="button primary">查看人咪家宝贝</a>
+          <a href="#home" class="button primary">查看首页</a>
         </div>
         <div class="backup-card">
           <h2>保存我的恢复码</h2>
