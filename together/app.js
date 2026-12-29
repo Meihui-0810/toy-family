@@ -21,7 +21,7 @@ const categoryFilter = byId("category-filter");
 const clearSearch = byId("clear-search");
 const form = byId("toy-form");
 const nameField = byId("toy-name");
-const familyField = byId("toy-family");
+let originalFamily = "";
 const categoryField = byId("toy-category");
 const dateField = byId("toy-date");
 const notesField = byId("toy-notes");
@@ -172,7 +172,6 @@ function toyCard(toy) {
   edit.setAttribute("aria-label", `编辑${toy.name}的档案`);
   meta.append(element("span", "toy-category", toy.category === "none" ? "" : categories[toy.category].name), edit);
   content.append(element("h3", "toy-card-name", toy.name), meta);
-  if (toy.family) content.append(element("p", "toy-card-family", `家庭 · ${toy.family}`));
   if (toy.notes) content.append(element("p", "toy-card-notes", toy.notes));
   if (toy.date) {
     const date = element("time", "toy-card-date", `到家日期 · ${toy.date.replaceAll("-", ".")}`);
@@ -191,7 +190,7 @@ function recentEntry(toy) {
   const link = element("a", "recent-baby");
   link.href = archiveHash(toy.id);
   const copy = element("div", "recent-copy");
-  copy.append(element("span", "recent-name", toy.name), element("span", "recent-family", toy.family));
+  copy.append(element("span", "recent-name", toy.name));
   link.append(toyMedia(toy, "recent-media"), copy);
   return link;
 }
@@ -216,7 +215,7 @@ function renderCover() {
 function renderHome() {
   renderCover();
   byId("home-baby-count").textContent = toys.length;
-  byId("home-family-count").textContent = new Set(toys.map(({ family }) => family).filter(Boolean)).size;
+  byId("home-photo-count").textContent = toys.filter(toy => toy.photo).length;
   recent.replaceChildren(...toys.slice(0, 3).map(recentEntry));
   recent.hidden = toys.length === 0;
   byId("home-recent-empty").hidden = toys.length > 0;
@@ -227,7 +226,7 @@ function renderCollection() {
   const selectedCategory = categoryFilter.value;
   const filtered = toys.filter((toy) => {
     const category = categories[toy.category].name;
-    const searchable = `${toy.name}\n${toy.family}\n${category}\n${toy.notes}`.toLocaleLowerCase();
+    const searchable = `${toy.name}\n${category}\n${toy.notes}`.toLocaleLowerCase();
     return (!isCategory(selectedCategory) || toy.category === selectedCategory) &&
       terms.every((term) => searchable.includes(term));
   });
@@ -271,7 +270,7 @@ function fillEditor(toy) {
   editVersion = toy?.version ?? "";
   byId("dialog-title").textContent = toy ? "编辑宝贝档案" : newBabyTitle;
   nameField.value = toy?.name ?? "";
-  familyField.value = toy?.family ?? "";
+  originalFamily = toy?.family ?? "";
   categoryField.value = toy?.category ?? "none";
   dateField.value = toy?.date ?? "";
   notesField.value = toy?.notes ?? "";
@@ -430,14 +429,14 @@ removePhoto.addEventListener("click", () => {
 form.addEventListener("submit", (event) => {
   event.preventDefault();
   const name = nameField.value.trim();
-  const family = familyField.value.trim();
+  const family = originalFamily;
   if (!name) {
     showFormError("请填写宝贝名字。");
     nameField.focus();
     return;
   }
   if (!isText(name, 48) || !isText(family, 48) || !isText(notesField.value, 500)) {
-    showFormError("宝贝名称和家庭名称最多 48 个字，备注最多 500 个字。");
+    showFormError("宝贝名称最多 48 个字，备注最多 500 个字。");
     return;
   }
   if (!isCategory(categoryField.value) || !isDate(dateField.value)) {

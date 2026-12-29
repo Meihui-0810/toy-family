@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://pdtedobvpipugfiydqdq.supabase.co; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#fff9e9">
-  <meta name="description" content="幸福人咪家，记下人咪家宝贝的名字、家庭和到家故事。">
+  <meta name="description" content="幸福人咪家，记下人咪家宝贝的名字、照片和到家故事。">
   <link rel="manifest" href="./manifest.webmanifest?v=6">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png">
   <meta name="apple-mobile-web-app-title" content="幸福人咪家">
@@ -19,8 +19,8 @@
   <meta property="og:image" content="https://meihui-0810.github.io/toy-family/icon-512.png">
   <meta property="og:url" content="https://meihui-0810.github.io/toy-family/together/">
   <link rel="icon" href="../icon-192.png" type="image/png">
-  <link rel="stylesheet" href="./styles.css?v=8">
-  <script src="./app.js?v=8" defer></script>
+  <link rel="stylesheet" href="./styles.css?v=9">
+  <script src="./app.js?v=9" defer></script>
   <script src="./family.js?v=7" defer></script>
 </head>
 <body>
@@ -94,8 +94,8 @@
               <dd><strong id="home-baby-count">0</strong><span>位</span></dd>
             </div>
             <div class="stat">
-              <dt>宝贝家庭</dt>
-              <dd><strong id="home-family-count">0</strong><span>户</span></dd>
+              <dt>有照片的宝贝</dt>
+              <dd><strong id="home-photo-count">0</strong><span>位</span></dd>
             </div>
           </dl>
         </section>
@@ -116,7 +116,7 @@
       <div class="collection-tools">
         <div class="search-wrap">
           <span class="icon icon-search" aria-hidden="true"></span>
-          <input id="search-input" type="search" placeholder="搜索宝贝名称或家庭" aria-label="搜索宝贝名称或家庭" autocomplete="off">
+          <input id="search-input" type="search" placeholder="搜索名字或故事" aria-label="搜索名字或故事" autocomplete="off">
           <button id="clear-search" class="icon-button clear-search" type="button" aria-label="清空搜索" hidden><span aria-hidden="true">×</span></button>
         </div>
         <div class="select-wrap filter-wrap">
@@ -171,11 +171,8 @@
           </div>
 
           <div class="form-fields">
-            <div class="field">
-              <label for="toy-family">家庭名称</label>
-              <input id="toy-family" type="text" maxlength="48" placeholder="例如：栗子家">
-            </div>
-            <div class="field">
+
+              <div class="field">
               <label for="toy-category">宝贝类别</label>
               <div class="select-wrap">
                 <select id="toy-category"><option value="none">未分类</option>

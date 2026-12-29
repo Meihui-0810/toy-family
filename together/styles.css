@@ -341,7 +341,7 @@ h1[tabindex="-1"]:focus { outline: none; }
 }
 .recent-media .toy-placeholder { font-size: 20px; }
 .recent-copy { display: grid; min-width: 0; }
-.recent-name, .recent-family { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recent-name { font-size: 13px; font-weight: 750; }
 .recent-family { color: var(--muted); font-size: 11px; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 0; }
@@ -474,7 +474,7 @@ h1[tabindex="-1"]:focus { outline: none; }
   font-weight: 650;
 }
 .toy-card-name { margin: 8px 0 2px; font-size: 20px; line-height: 1.25; }
-.toy-card-family, .toy-card-notes, .toy-card-date { margin: 3px 0; color: var(--muted); font-size: 13px; }
+.toy-card-notes, .toy-card-date { margin: 3px 0; color: var(--muted); font-size: 13px; }
 .toy-card-notes { white-space: pre-wrap; }
 .toy-edit {
   align-self: flex-end;
@@ -636,7 +636,7 @@ h1, h2, h3, .hero h1, .button, .brand, .field label, .site-nav a { font-weight: 
 .quick-row input, #toy-name { min-width: 0; font-size: 19px; min-height: 48px; flex: 1; }
 .quick-row .button { font-size: 19px; padding-inline: 22px; }
 #quick-feedback { overflow-wrap: anywhere; }
-#quick-feedback:empty, .toy-category:empty, .recent-family:empty { display: none; }
+#quick-feedback:empty, .toy-category:empty { display: none; }
 .form-view { max-width: 680px; }
 .name-block { padding: 22px 22px 0; }
 .name-block label { font-size: 19px; }
@@ -753,7 +753,7 @@ button:disabled {cursor:wait; opacity:.6;}
 .toy-card-name {margin:0; padding-right:45px; font-weight:400; font-size:22px; line-height:1.4;}
 .toy-edit {position:absolute; top:9px; right:0; margin:0; padding:5px 6px; border:0; font-size:14px; font-weight:400;}
 .toy-category {position:absolute; bottom:calc(100% + 9px); left:9px; background:#fffdf5f2; font-weight:400; pointer-events:none;}
-.toy-card-family,.toy-card-date,.toy-card-notes {font-size:14px; margin:4px 0 0;}
+.toy-card-date,.toy-card-notes {font-size:14px; margin:4px 0 0;}
 .toy-card-notes {display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
 .toy-card-date {color:#81643f; font-size:13px;}
 #empty-picture {width:min(76%,300px); height:auto;}
